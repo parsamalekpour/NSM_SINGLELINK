@@ -1,0 +1,631 @@
+-------------------------------------------------------------------------------
+--
+-- Filename: $RCSfile: ram_dual_generic_xilinx.vhd,v $
+-- Project: National Semiconductor Corp. SDI Development Platform
+--
+-- Copyright (c) 2007 Image Processing Techniques Ltd. www.imageproc.com.
+--
+-- This file is owned and controlled by Image Processing Techniques Ltd. and
+-- must be used solely for design, simulation, implementation and creation of
+-- design files used in conjunction with National Semiconductor Corp. devices
+-- or technologies. Use in other designs is expressly prohibited and immediately
+-- terminates the license to use this file.
+--
+-- This file is provided without any express or implied warranties, including,
+-- but not limited to, the implied warranties of merchantability and fitness
+-- for a particular purpose. It is not intended for use in life support
+-- appliances, devices, or systems. Use in such applications is expressly
+-- prohibited.
+--
+-- Image Processing Techniques Ltd. and National Semiconductor Corp. make no
+-- guarantee or representation regarding the use of, or the results of the use
+-- of, the software and documentation in terms of correctness, accuracy,
+-- reliability, currentness, or otherwise; Reliance upon the results, software,
+-- or documentation is solely at the users own risk.
+--
+-- $Revision: 1.1 $ $Date: 2008/08/15 14:41:18 $
+--
+-- Description:
+-- Generic Dualport RAM module used for test pattern storage and FIFOS.
+-- This file defines 3 RAM Modules : ram_dual_generic_(w8,w16,w32) which each
+-- infer 16KB of ram with 8,16 and 32 bit widths respectively.  The RAMs
+-- are simple dual port: Writes on clock/port A, reads on clock/port B.
+-- This module is designed to be inferred as block RAMs by XST.
+-- ------------------------------------------------------------------------------
+-- $Id: ram_dual_generic_xilinx.vhd,v 1.1 2008/08/15 14:41:18 justin.sibley Exp $
+-- $Name: $
+-- $Log: ram_dual_generic_xilinx.vhd,v $
+-- Revision 1.1  2008/08/15 14:41:18  justin.sibley
+-- Initial Checkin post divide
+--
+-- Revision 1.1  2008/08/07 19:27:16  justin.sibley
+-- Fixed lots of stuff:
+--  - Genlock now functions correctly
+--  - Create RAM modules for audio and missing testpattern, these should now work
+--  - Cleaned up lots of video timing issues
+--  - Fixed some timing problems with Xilinx Code
+--  - Tidied up datapath / cleaned up video timing and delays
+--  - Added TRS and Pattern timing flags
+--
+---------------------------------------------------------------------------------
+LIBRARY ieee;
+USE ieee.std_logic_1164.ALL;
+USE ieee.std_logic_unsigned.ALL;
+USE ieee.std_logic_arith.ALL;
+
+library UNISIM;
+use UNISIM.vcomponents.all;
+
+entity ram_dual_generic_w8 is
+  GENERIC (        
+		INIT_00 : std_logic_vector(255 downto 0) := X"F000000000000000000000000000000000000000000000000000000000000000";
+		INIT_01 : std_logic_vector(255 downto 0) := X"0100000000000000000000000000000000000000000000000000000000000000";
+		INIT_02 : std_logic_vector(255 downto 0) := X"0200000000000000000000000000000000000000000000000000000000000000";
+		INIT_03 : std_logic_vector(255 downto 0) := X"0300000000000000000000000000000000000000000000000000000000000000";
+		INIT_04 : std_logic_vector(255 downto 0) := X"0400000000000000000000000000000000000000000000000000000000000000";
+		INIT_05 : std_logic_vector(255 downto 0) := X"0500000000000000000000000000000000000000000000000000000000000000";
+		INIT_06 : std_logic_vector(255 downto 0) := X"0600000000000000000000000000000000000000000000000000000000000000";
+		INIT_07 : std_logic_vector(255 downto 0) := X"0700000000000000000000000000000000000000000000000000000000000000";
+		INIT_08 : std_logic_vector(255 downto 0) := X"0800000000000000000000000000000000000000000000000000000000000000";
+		INIT_09 : std_logic_vector(255 downto 0) := X"0900000000000000000000000000000000000000000000000000000000000000";
+		INIT_0A : std_logic_vector(255 downto 0) := X"0A00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0B : std_logic_vector(255 downto 0) := X"0B00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0C : std_logic_vector(255 downto 0) := X"0C00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0D : std_logic_vector(255 downto 0) := X"0D00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0E : std_logic_vector(255 downto 0) := X"0E00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0F : std_logic_vector(255 downto 0) := X"0F00000000000000000000000000000000000000000000000000000000000000";
+		INIT_10 : std_logic_vector(255 downto 0) := X"1000000000000000000000000000000000000000000000000000000000000000";
+		INIT_11 : std_logic_vector(255 downto 0) := X"1100000000000000000000000000000000000000000000000000000000000000";
+		INIT_12 : std_logic_vector(255 downto 0) := X"1200000000000000000000000000000000000000000000000000000000000000";
+		INIT_13 : std_logic_vector(255 downto 0) := X"1300000000000000000000000000000000000000000000000000000000000000";
+		INIT_14 : std_logic_vector(255 downto 0) := X"1400000000000000000000000000000000000000000000000000000000000000";
+		INIT_15 : std_logic_vector(255 downto 0) := X"1500000000000000000000000000000000000000000000000000000000000000";
+		INIT_16 : std_logic_vector(255 downto 0) := X"1600000000000000000000000000000000000000000000000000000000000000";
+		INIT_17 : std_logic_vector(255 downto 0) := X"1700000000000000000000000000000000000000000000000000000000000000";
+		INIT_18 : std_logic_vector(255 downto 0) := X"1800000000000000000000000000000000000000000000000000000000000000";
+		INIT_19 : std_logic_vector(255 downto 0) := X"1900000000000000000000000000000000000000000000000000000000000000";
+		INIT_1A : std_logic_vector(255 downto 0) := X"1A00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1B : std_logic_vector(255 downto 0) := X"1B00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1C : std_logic_vector(255 downto 0) := X"1C00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1D : std_logic_vector(255 downto 0) := X"1D00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1E : std_logic_vector(255 downto 0) := X"1E00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1F : std_logic_vector(255 downto 0) := X"1F00000000000000000000000000000000000000000000000000000000000000";
+		INIT_20 : std_logic_vector(255 downto 0) := X"2000000000000000000000000000000000000000000000000000000000000000";
+		INIT_21 : std_logic_vector(255 downto 0) := X"2100000000000000000000000000000000000000000000000000000000000000";
+		INIT_22 : std_logic_vector(255 downto 0) := X"2200000000000000000000000000000000000000000000000000000000000000";
+		INIT_23 : std_logic_vector(255 downto 0) := X"2300000000000000000000000000000000000000000000000000000000000000";
+		INIT_24 : std_logic_vector(255 downto 0) := X"2400000000000000000000000000000000000000000000000000000000000000";
+		INIT_25 : std_logic_vector(255 downto 0) := X"2500000000000000000000000000000000000000000000000000000000000000";
+		INIT_26 : std_logic_vector(255 downto 0) := X"2600000000000000000000000000000000000000000000000000000000000000";
+		INIT_27 : std_logic_vector(255 downto 0) := X"2700000000000000000000000000000000000000000000000000000000000000";
+		INIT_28 : std_logic_vector(255 downto 0) := X"2800000000000000000000000000000000000000000000000000000000000000";
+		INIT_29 : std_logic_vector(255 downto 0) := X"2900000000000000000000000000000000000000000000000000000000000000";
+		INIT_2A : std_logic_vector(255 downto 0) := X"2A00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2B : std_logic_vector(255 downto 0) := X"2B00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2C : std_logic_vector(255 downto 0) := X"2C00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2D : std_logic_vector(255 downto 0) := X"2D00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2E : std_logic_vector(255 downto 0) := X"2E00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2F : std_logic_vector(255 downto 0) := X"2F00000000000000000000000000000000000000000000000000000000000000";
+		INIT_30 : std_logic_vector(255 downto 0) := X"3000000000000000000000000000000000000000000000000000000000000000";
+		INIT_31 : std_logic_vector(255 downto 0) := X"3100000000000000000000000000000000000000000000000000000000000000";
+		INIT_32 : std_logic_vector(255 downto 0) := X"3200000000000000000000000000000000000000000000000000000000000000";
+		INIT_33 : std_logic_vector(255 downto 0) := X"3300000000000000000000000000000000000000000000000000000000000000";
+		INIT_34 : std_logic_vector(255 downto 0) := X"3400000000000000000000000000000000000000000000000000000000000000";
+		INIT_35 : std_logic_vector(255 downto 0) := X"3500000000000000000000000000000000000000000000000000000000000000";
+		INIT_36 : std_logic_vector(255 downto 0) := X"3600000000000000000000000000000000000000000000000000000000000000";
+		INIT_37 : std_logic_vector(255 downto 0) := X"3700000000000000000000000000000000000000000000000000000000000000";
+		INIT_38 : std_logic_vector(255 downto 0) := X"3800000000000000000000000000000000000000000000000000000000000000";
+		INIT_39 : std_logic_vector(255 downto 0) := X"3900000000000000000000000000000000000000000000000000000000000000";
+		INIT_3A : std_logic_vector(255 downto 0) := X"3A00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3B : std_logic_vector(255 downto 0) := X"3B00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3C : std_logic_vector(255 downto 0) := X"3C00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3D : std_logic_vector(255 downto 0) := X"3D00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3E : std_logic_vector(255 downto 0) := X"3E00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3F : std_logic_vector(255 downto 0) := X"3F00000000000000000000000000000000000000000000000000000000000000"
+    
+  );
+  PORT (
+    CLKA  : IN  STD_LOGIC;
+    ADDRA : IN  STD_LOGIC_VECTOR(10 DOWNTO 0);
+    ENA   : IN  STD_LOGIC;    
+    WEA   : IN  STD_LOGIC;
+    DIA   : IN  STD_LOGIC_VECTOR(7  DOWNTO 0);        
+
+    CLKB  : IN  STD_LOGIC;
+    ADDRB : IN  STD_LOGIC_VECTOR(10 DOWNTO 0);
+    ENB   : IN  STD_LOGIC;    
+    DOB   : OUT STD_LOGIC_VECTOR(7  DOWNTO 0)
+  );
+END ENTITY;
+
+ARCHITECTURE RTL OF ram_dual_generic_w8 IS
+
+BEGIN
+
+  u_ram : RAMB16_S9_S9
+  GENERIC MAP(
+    INIT_00  => to_bitvector(INIT_00)  ,
+    INIT_01  => to_bitvector(INIT_01)  ,
+    INIT_02  => to_bitvector(INIT_02)  ,
+    INIT_03  => to_bitvector(INIT_03)  ,
+    INIT_04  => to_bitvector(INIT_04)  ,
+    INIT_05  => to_bitvector(INIT_05)  ,
+    INIT_06  => to_bitvector(INIT_06)  ,
+    INIT_07  => to_bitvector(INIT_07)  ,
+    INIT_08  => to_bitvector(INIT_08)  ,
+    INIT_09  => to_bitvector(INIT_09)  ,
+    INIT_0A  => to_bitvector(INIT_0A)  ,
+    INIT_0B  => to_bitvector(INIT_0B)  ,
+    INIT_0C  => to_bitvector(INIT_0C)  ,
+    INIT_0D  => to_bitvector(INIT_0D)  ,
+    INIT_0E  => to_bitvector(INIT_0E)  ,
+    INIT_0F  => to_bitvector(INIT_0F)  ,
+    
+    INIT_10  => to_bitvector(INIT_10)  ,
+    INIT_11  => to_bitvector(INIT_11)  ,
+    INIT_12  => to_bitvector(INIT_12)  ,
+    INIT_13  => to_bitvector(INIT_13)  ,
+    INIT_14  => to_bitvector(INIT_14)  ,
+    INIT_15  => to_bitvector(INIT_15)  ,
+    INIT_16  => to_bitvector(INIT_16)  ,
+    INIT_17  => to_bitvector(INIT_17)  ,
+    INIT_18  => to_bitvector(INIT_18)  ,
+    INIT_19  => to_bitvector(INIT_19)  ,
+    INIT_1A  => to_bitvector(INIT_1A)  ,
+    INIT_1B  => to_bitvector(INIT_1B)  ,
+    INIT_1C  => to_bitvector(INIT_1C)  ,
+    INIT_1D  => to_bitvector(INIT_1D)  ,
+    INIT_1E  => to_bitvector(INIT_1E)  ,
+    INIT_1F  => to_bitvector(INIT_1F)  ,
+    
+    INIT_20  => to_bitvector(INIT_20)  ,
+    INIT_21  => to_bitvector(INIT_21)  ,
+    INIT_22  => to_bitvector(INIT_22)  ,
+    INIT_23  => to_bitvector(INIT_23)  ,
+    INIT_24  => to_bitvector(INIT_24)  ,
+    INIT_25  => to_bitvector(INIT_25)  ,
+    INIT_26  => to_bitvector(INIT_26)  ,
+    INIT_27  => to_bitvector(INIT_27)  ,
+    INIT_28  => to_bitvector(INIT_28)  ,
+    INIT_29  => to_bitvector(INIT_29)  ,
+    INIT_2A  => to_bitvector(INIT_2A)  ,
+    INIT_2B  => to_bitvector(INIT_2B)  ,
+    INIT_2C  => to_bitvector(INIT_2C)  ,
+    INIT_2D  => to_bitvector(INIT_2D)  ,
+    INIT_2E  => to_bitvector(INIT_2E)  ,
+    INIT_2F  => to_bitvector(INIT_2F)  ,
+    
+    INIT_30  => to_bitvector(INIT_30)  ,
+    INIT_31  => to_bitvector(INIT_31)  ,
+    INIT_32  => to_bitvector(INIT_32)  ,
+    INIT_33  => to_bitvector(INIT_33)  ,
+    INIT_34  => to_bitvector(INIT_34)  ,
+    INIT_35  => to_bitvector(INIT_35)  ,
+    INIT_36  => to_bitvector(INIT_36)  ,
+    INIT_37  => to_bitvector(INIT_37)  ,
+    INIT_38  => to_bitvector(INIT_38)  ,
+    INIT_39  => to_bitvector(INIT_39)  ,
+    INIT_3A  => to_bitvector(INIT_3A)  ,
+    INIT_3B  => to_bitvector(INIT_3B)  ,
+    INIT_3C  => to_bitvector(INIT_3C)  ,
+    INIT_3D  => to_bitvector(INIT_3D)  ,
+    INIT_3E  => to_bitvector(INIT_3E)  ,
+    INIT_3F  => to_bitvector(INIT_3F)  
+
+    
+  )
+  PORT MAP(
+    CLKA  => CLKA  ,
+    SSRA  => '0',
+    ADDRA => ADDRA ,
+    ENA   => ENA   ,
+    WEA   => WEA   ,
+    DIA   => DIA   ,
+    DIPA  => "0",
+    DOA   => OPEN,
+    DOPA  => OPEN,
+    
+    CLKB  => CLKB  ,
+    SSRB  => '0',
+    ADDRB => ADDRB ,
+    ENB   => ENB   ,
+    WEB   => '0',
+    DIB   => x"00",
+    DIPB  => "0",
+    DOB   => DOB   ,
+    DOPB  => OPEN
+    
+    
+    
+  );  
+
+END ARCHITECTURE;
+
+LIBRARY ieee;
+USE ieee.std_logic_1164.ALL;
+USE ieee.std_logic_unsigned.ALL;
+USE ieee.std_logic_arith.ALL;
+
+library UNISIM;
+use UNISIM.vcomponents.all;
+
+
+entity ram_dual_generic_w16 is
+  GENERIC (        
+		INIT_00 : std_logic_vector(255 downto 0) := X"F000000000000000000000000000000000000000000000000000000000000000";
+		INIT_01 : std_logic_vector(255 downto 0) := X"0100000000000000000000000000000000000000000000000000000000000000";
+		INIT_02 : std_logic_vector(255 downto 0) := X"0200000000000000000000000000000000000000000000000000000000000000";
+		INIT_03 : std_logic_vector(255 downto 0) := X"0300000000000000000000000000000000000000000000000000000000000000";
+		INIT_04 : std_logic_vector(255 downto 0) := X"0400000000000000000000000000000000000000000000000000000000000000";
+		INIT_05 : std_logic_vector(255 downto 0) := X"0500000000000000000000000000000000000000000000000000000000000000";
+		INIT_06 : std_logic_vector(255 downto 0) := X"0600000000000000000000000000000000000000000000000000000000000000";
+		INIT_07 : std_logic_vector(255 downto 0) := X"0700000000000000000000000000000000000000000000000000000000000000";
+		INIT_08 : std_logic_vector(255 downto 0) := X"0800000000000000000000000000000000000000000000000000000000000000";
+		INIT_09 : std_logic_vector(255 downto 0) := X"0900000000000000000000000000000000000000000000000000000000000000";
+		INIT_0A : std_logic_vector(255 downto 0) := X"0A00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0B : std_logic_vector(255 downto 0) := X"0B00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0C : std_logic_vector(255 downto 0) := X"0C00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0D : std_logic_vector(255 downto 0) := X"0D00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0E : std_logic_vector(255 downto 0) := X"0E00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0F : std_logic_vector(255 downto 0) := X"0F00000000000000000000000000000000000000000000000000000000000000";
+		INIT_10 : std_logic_vector(255 downto 0) := X"1000000000000000000000000000000000000000000000000000000000000000";
+		INIT_11 : std_logic_vector(255 downto 0) := X"1100000000000000000000000000000000000000000000000000000000000000";
+		INIT_12 : std_logic_vector(255 downto 0) := X"1200000000000000000000000000000000000000000000000000000000000000";
+		INIT_13 : std_logic_vector(255 downto 0) := X"1300000000000000000000000000000000000000000000000000000000000000";
+		INIT_14 : std_logic_vector(255 downto 0) := X"1400000000000000000000000000000000000000000000000000000000000000";
+		INIT_15 : std_logic_vector(255 downto 0) := X"1500000000000000000000000000000000000000000000000000000000000000";
+		INIT_16 : std_logic_vector(255 downto 0) := X"1600000000000000000000000000000000000000000000000000000000000000";
+		INIT_17 : std_logic_vector(255 downto 0) := X"1700000000000000000000000000000000000000000000000000000000000000";
+		INIT_18 : std_logic_vector(255 downto 0) := X"1800000000000000000000000000000000000000000000000000000000000000";
+		INIT_19 : std_logic_vector(255 downto 0) := X"1900000000000000000000000000000000000000000000000000000000000000";
+		INIT_1A : std_logic_vector(255 downto 0) := X"1A00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1B : std_logic_vector(255 downto 0) := X"1B00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1C : std_logic_vector(255 downto 0) := X"1C00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1D : std_logic_vector(255 downto 0) := X"1D00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1E : std_logic_vector(255 downto 0) := X"1E00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1F : std_logic_vector(255 downto 0) := X"1F00000000000000000000000000000000000000000000000000000000000000";
+		INIT_20 : std_logic_vector(255 downto 0) := X"2000000000000000000000000000000000000000000000000000000000000000";
+		INIT_21 : std_logic_vector(255 downto 0) := X"2100000000000000000000000000000000000000000000000000000000000000";
+		INIT_22 : std_logic_vector(255 downto 0) := X"2200000000000000000000000000000000000000000000000000000000000000";
+		INIT_23 : std_logic_vector(255 downto 0) := X"2300000000000000000000000000000000000000000000000000000000000000";
+		INIT_24 : std_logic_vector(255 downto 0) := X"2400000000000000000000000000000000000000000000000000000000000000";
+		INIT_25 : std_logic_vector(255 downto 0) := X"2500000000000000000000000000000000000000000000000000000000000000";
+		INIT_26 : std_logic_vector(255 downto 0) := X"2600000000000000000000000000000000000000000000000000000000000000";
+		INIT_27 : std_logic_vector(255 downto 0) := X"2700000000000000000000000000000000000000000000000000000000000000";
+		INIT_28 : std_logic_vector(255 downto 0) := X"2800000000000000000000000000000000000000000000000000000000000000";
+		INIT_29 : std_logic_vector(255 downto 0) := X"2900000000000000000000000000000000000000000000000000000000000000";
+		INIT_2A : std_logic_vector(255 downto 0) := X"2A00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2B : std_logic_vector(255 downto 0) := X"2B00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2C : std_logic_vector(255 downto 0) := X"2C00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2D : std_logic_vector(255 downto 0) := X"2D00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2E : std_logic_vector(255 downto 0) := X"2E00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2F : std_logic_vector(255 downto 0) := X"2F00000000000000000000000000000000000000000000000000000000000000";
+		INIT_30 : std_logic_vector(255 downto 0) := X"3000000000000000000000000000000000000000000000000000000000000000";
+		INIT_31 : std_logic_vector(255 downto 0) := X"3100000000000000000000000000000000000000000000000000000000000000";
+		INIT_32 : std_logic_vector(255 downto 0) := X"3200000000000000000000000000000000000000000000000000000000000000";
+		INIT_33 : std_logic_vector(255 downto 0) := X"3300000000000000000000000000000000000000000000000000000000000000";
+		INIT_34 : std_logic_vector(255 downto 0) := X"3400000000000000000000000000000000000000000000000000000000000000";
+		INIT_35 : std_logic_vector(255 downto 0) := X"3500000000000000000000000000000000000000000000000000000000000000";
+		INIT_36 : std_logic_vector(255 downto 0) := X"3600000000000000000000000000000000000000000000000000000000000000";
+		INIT_37 : std_logic_vector(255 downto 0) := X"3700000000000000000000000000000000000000000000000000000000000000";
+		INIT_38 : std_logic_vector(255 downto 0) := X"3800000000000000000000000000000000000000000000000000000000000000";
+		INIT_39 : std_logic_vector(255 downto 0) := X"3900000000000000000000000000000000000000000000000000000000000000";
+		INIT_3A : std_logic_vector(255 downto 0) := X"3A00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3B : std_logic_vector(255 downto 0) := X"3B00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3C : std_logic_vector(255 downto 0) := X"3C00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3D : std_logic_vector(255 downto 0) := X"3D00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3E : std_logic_vector(255 downto 0) := X"3E00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3F : std_logic_vector(255 downto 0) := X"3F00000000000000000000000000000000000000000000000000000000000000"
+    
+  );
+  PORT (
+    CLKA  : IN  STD_LOGIC;
+    ADDRA : IN  STD_LOGIC_VECTOR(9  DOWNTO 0);
+    ENA   : IN  STD_LOGIC;    
+    WEA   : IN  STD_LOGIC;
+    DIA   : IN  STD_LOGIC_VECTOR(15 DOWNTO 0);        
+
+    CLKB  : IN  STD_LOGIC;
+    ADDRB : IN  STD_LOGIC_VECTOR(9  DOWNTO 0);
+    ENB   : IN  STD_LOGIC;    
+    DOB   : OUT STD_LOGIC_VECTOR(15 DOWNTO 0)
+  );
+END ENTITY;
+
+ARCHITECTURE RTL OF ram_dual_generic_w16 IS
+
+BEGIN
+  u_ram : RAMB16_S18_S18
+  GENERIC MAP(
+    INIT_00  => to_bitvector(INIT_00)  ,
+    INIT_01  => to_bitvector(INIT_01)  ,
+    INIT_02  => to_bitvector(INIT_02)  ,
+    INIT_03  => to_bitvector(INIT_03)  ,
+    INIT_04  => to_bitvector(INIT_04)  ,
+    INIT_05  => to_bitvector(INIT_05)  ,
+    INIT_06  => to_bitvector(INIT_06)  ,
+    INIT_07  => to_bitvector(INIT_07)  ,
+    INIT_08  => to_bitvector(INIT_08)  ,
+    INIT_09  => to_bitvector(INIT_09)  ,
+    INIT_0A  => to_bitvector(INIT_0A)  ,
+    INIT_0B  => to_bitvector(INIT_0B)  ,
+    INIT_0C  => to_bitvector(INIT_0C)  ,
+    INIT_0D  => to_bitvector(INIT_0D)  ,
+    INIT_0E  => to_bitvector(INIT_0E)  ,
+    INIT_0F  => to_bitvector(INIT_0F)  ,
+    
+    INIT_10  => to_bitvector(INIT_10)  ,
+    INIT_11  => to_bitvector(INIT_11)  ,
+    INIT_12  => to_bitvector(INIT_12)  ,
+    INIT_13  => to_bitvector(INIT_13)  ,
+    INIT_14  => to_bitvector(INIT_14)  ,
+    INIT_15  => to_bitvector(INIT_15)  ,
+    INIT_16  => to_bitvector(INIT_16)  ,
+    INIT_17  => to_bitvector(INIT_17)  ,
+    INIT_18  => to_bitvector(INIT_18)  ,
+    INIT_19  => to_bitvector(INIT_19)  ,
+    INIT_1A  => to_bitvector(INIT_1A)  ,
+    INIT_1B  => to_bitvector(INIT_1B)  ,
+    INIT_1C  => to_bitvector(INIT_1C)  ,
+    INIT_1D  => to_bitvector(INIT_1D)  ,
+    INIT_1E  => to_bitvector(INIT_1E)  ,
+    INIT_1F  => to_bitvector(INIT_1F)  ,
+    
+    INIT_20  => to_bitvector(INIT_20)  ,
+    INIT_21  => to_bitvector(INIT_21)  ,
+    INIT_22  => to_bitvector(INIT_22)  ,
+    INIT_23  => to_bitvector(INIT_23)  ,
+    INIT_24  => to_bitvector(INIT_24)  ,
+    INIT_25  => to_bitvector(INIT_25)  ,
+    INIT_26  => to_bitvector(INIT_26)  ,
+    INIT_27  => to_bitvector(INIT_27)  ,
+    INIT_28  => to_bitvector(INIT_28)  ,
+    INIT_29  => to_bitvector(INIT_29)  ,
+    INIT_2A  => to_bitvector(INIT_2A)  ,
+    INIT_2B  => to_bitvector(INIT_2B)  ,
+    INIT_2C  => to_bitvector(INIT_2C)  ,
+    INIT_2D  => to_bitvector(INIT_2D)  ,
+    INIT_2E  => to_bitvector(INIT_2E)  ,
+    INIT_2F  => to_bitvector(INIT_2F)  ,
+    
+    INIT_30  => to_bitvector(INIT_30)  ,
+    INIT_31  => to_bitvector(INIT_31)  ,
+    INIT_32  => to_bitvector(INIT_32)  ,
+    INIT_33  => to_bitvector(INIT_33)  ,
+    INIT_34  => to_bitvector(INIT_34)  ,
+    INIT_35  => to_bitvector(INIT_35)  ,
+    INIT_36  => to_bitvector(INIT_36)  ,
+    INIT_37  => to_bitvector(INIT_37)  ,
+    INIT_38  => to_bitvector(INIT_38)  ,
+    INIT_39  => to_bitvector(INIT_39)  ,
+    INIT_3A  => to_bitvector(INIT_3A)  ,
+    INIT_3B  => to_bitvector(INIT_3B)  ,
+    INIT_3C  => to_bitvector(INIT_3C)  ,
+    INIT_3D  => to_bitvector(INIT_3D)  ,
+    INIT_3E  => to_bitvector(INIT_3E)  ,
+    INIT_3F  => to_bitvector(INIT_3F)  
+    
+
+    
+  )
+  PORT MAP(
+    CLKA  => CLKA  ,
+    SSRA  => '0',
+    ADDRA => ADDRA ,
+    ENA   => ENA   ,
+    WEA   => WEA   ,
+    DIA   => DIA   ,
+    DIPA  => "00",
+    DOA   => OPEN,
+    DOPA  => OPEN,
+    
+    CLKB  => CLKB  ,
+    SSRB  => '0',
+    ADDRB => ADDRB ,
+    ENB   => ENB   ,
+    WEB   => '0',
+    DIB   => x"0000",
+    DIPB  => "00",
+    DOB   => DOB   ,
+    DOPB  => OPEN
+    
+    
+    
+  );  
+
+
+END ARCHITECTURE;
+
+LIBRARY ieee;
+USE ieee.std_logic_1164.ALL;
+USE ieee.std_logic_unsigned.ALL;
+USE ieee.std_logic_arith.ALL;
+
+library UNISIM;
+use UNISIM.vcomponents.all;
+
+
+entity ram_dual_generic_w32 is
+  GENERIC (        
+		INIT_00 : std_logic_vector(255 downto 0) := X"F000000000000000000000000000000000000000000000000000000000000000";
+		INIT_01 : std_logic_vector(255 downto 0) := X"0100000000000000000000000000000000000000000000000000000000000000";
+		INIT_02 : std_logic_vector(255 downto 0) := X"0200000000000000000000000000000000000000000000000000000000000000";
+		INIT_03 : std_logic_vector(255 downto 0) := X"0300000000000000000000000000000000000000000000000000000000000000";
+		INIT_04 : std_logic_vector(255 downto 0) := X"0400000000000000000000000000000000000000000000000000000000000000";
+		INIT_05 : std_logic_vector(255 downto 0) := X"0500000000000000000000000000000000000000000000000000000000000000";
+		INIT_06 : std_logic_vector(255 downto 0) := X"0600000000000000000000000000000000000000000000000000000000000000";
+		INIT_07 : std_logic_vector(255 downto 0) := X"0700000000000000000000000000000000000000000000000000000000000000";
+		INIT_08 : std_logic_vector(255 downto 0) := X"0800000000000000000000000000000000000000000000000000000000000000";
+		INIT_09 : std_logic_vector(255 downto 0) := X"0900000000000000000000000000000000000000000000000000000000000000";
+		INIT_0A : std_logic_vector(255 downto 0) := X"0A00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0B : std_logic_vector(255 downto 0) := X"0B00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0C : std_logic_vector(255 downto 0) := X"0C00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0D : std_logic_vector(255 downto 0) := X"0D00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0E : std_logic_vector(255 downto 0) := X"0E00000000000000000000000000000000000000000000000000000000000000";
+		INIT_0F : std_logic_vector(255 downto 0) := X"0F00000000000000000000000000000000000000000000000000000000000000";
+		INIT_10 : std_logic_vector(255 downto 0) := X"1000000000000000000000000000000000000000000000000000000000000000";
+		INIT_11 : std_logic_vector(255 downto 0) := X"1100000000000000000000000000000000000000000000000000000000000000";
+		INIT_12 : std_logic_vector(255 downto 0) := X"1200000000000000000000000000000000000000000000000000000000000000";
+		INIT_13 : std_logic_vector(255 downto 0) := X"1300000000000000000000000000000000000000000000000000000000000000";
+		INIT_14 : std_logic_vector(255 downto 0) := X"1400000000000000000000000000000000000000000000000000000000000000";
+		INIT_15 : std_logic_vector(255 downto 0) := X"1500000000000000000000000000000000000000000000000000000000000000";
+		INIT_16 : std_logic_vector(255 downto 0) := X"1600000000000000000000000000000000000000000000000000000000000000";
+		INIT_17 : std_logic_vector(255 downto 0) := X"1700000000000000000000000000000000000000000000000000000000000000";
+		INIT_18 : std_logic_vector(255 downto 0) := X"1800000000000000000000000000000000000000000000000000000000000000";
+		INIT_19 : std_logic_vector(255 downto 0) := X"1900000000000000000000000000000000000000000000000000000000000000";
+		INIT_1A : std_logic_vector(255 downto 0) := X"1A00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1B : std_logic_vector(255 downto 0) := X"1B00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1C : std_logic_vector(255 downto 0) := X"1C00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1D : std_logic_vector(255 downto 0) := X"1D00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1E : std_logic_vector(255 downto 0) := X"1E00000000000000000000000000000000000000000000000000000000000000";
+		INIT_1F : std_logic_vector(255 downto 0) := X"1F00000000000000000000000000000000000000000000000000000000000000";
+		INIT_20 : std_logic_vector(255 downto 0) := X"2000000000000000000000000000000000000000000000000000000000000000";
+		INIT_21 : std_logic_vector(255 downto 0) := X"2100000000000000000000000000000000000000000000000000000000000000";
+		INIT_22 : std_logic_vector(255 downto 0) := X"2200000000000000000000000000000000000000000000000000000000000000";
+		INIT_23 : std_logic_vector(255 downto 0) := X"2300000000000000000000000000000000000000000000000000000000000000";
+		INIT_24 : std_logic_vector(255 downto 0) := X"2400000000000000000000000000000000000000000000000000000000000000";
+		INIT_25 : std_logic_vector(255 downto 0) := X"2500000000000000000000000000000000000000000000000000000000000000";
+		INIT_26 : std_logic_vector(255 downto 0) := X"2600000000000000000000000000000000000000000000000000000000000000";
+		INIT_27 : std_logic_vector(255 downto 0) := X"2700000000000000000000000000000000000000000000000000000000000000";
+		INIT_28 : std_logic_vector(255 downto 0) := X"2800000000000000000000000000000000000000000000000000000000000000";
+		INIT_29 : std_logic_vector(255 downto 0) := X"2900000000000000000000000000000000000000000000000000000000000000";
+		INIT_2A : std_logic_vector(255 downto 0) := X"2A00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2B : std_logic_vector(255 downto 0) := X"2B00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2C : std_logic_vector(255 downto 0) := X"2C00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2D : std_logic_vector(255 downto 0) := X"2D00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2E : std_logic_vector(255 downto 0) := X"2E00000000000000000000000000000000000000000000000000000000000000";
+		INIT_2F : std_logic_vector(255 downto 0) := X"2F00000000000000000000000000000000000000000000000000000000000000";
+		INIT_30 : std_logic_vector(255 downto 0) := X"3000000000000000000000000000000000000000000000000000000000000000";
+		INIT_31 : std_logic_vector(255 downto 0) := X"3100000000000000000000000000000000000000000000000000000000000000";
+		INIT_32 : std_logic_vector(255 downto 0) := X"3200000000000000000000000000000000000000000000000000000000000000";
+		INIT_33 : std_logic_vector(255 downto 0) := X"3300000000000000000000000000000000000000000000000000000000000000";
+		INIT_34 : std_logic_vector(255 downto 0) := X"3400000000000000000000000000000000000000000000000000000000000000";
+		INIT_35 : std_logic_vector(255 downto 0) := X"3500000000000000000000000000000000000000000000000000000000000000";
+		INIT_36 : std_logic_vector(255 downto 0) := X"3600000000000000000000000000000000000000000000000000000000000000";
+		INIT_37 : std_logic_vector(255 downto 0) := X"3700000000000000000000000000000000000000000000000000000000000000";
+		INIT_38 : std_logic_vector(255 downto 0) := X"3800000000000000000000000000000000000000000000000000000000000000";
+		INIT_39 : std_logic_vector(255 downto 0) := X"3900000000000000000000000000000000000000000000000000000000000000";
+		INIT_3A : std_logic_vector(255 downto 0) := X"3A00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3B : std_logic_vector(255 downto 0) := X"3B00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3C : std_logic_vector(255 downto 0) := X"3C00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3D : std_logic_vector(255 downto 0) := X"3D00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3E : std_logic_vector(255 downto 0) := X"3E00000000000000000000000000000000000000000000000000000000000000";
+		INIT_3F : std_logic_vector(255 downto 0) := X"3F00000000000000000000000000000000000000000000000000000000000000"
+    
+  );
+  PORT (
+    CLKA  : IN  STD_LOGIC;
+    ADDRA : IN  STD_LOGIC_VECTOR(8  DOWNTO 0);
+    ENA   : IN  STD_LOGIC;    
+    WEA   : IN  STD_LOGIC;
+    DIA   : IN  STD_LOGIC_VECTOR(31 DOWNTO 0);        
+
+    CLKB  : IN  STD_LOGIC;
+    ADDRB : IN  STD_LOGIC_VECTOR(8  DOWNTO 0);
+    ENB   : IN  STD_LOGIC;    
+    DOB   : OUT STD_LOGIC_VECTOR(31 DOWNTO 0)
+  );
+END ENTITY;
+
+ARCHITECTURE RTL OF ram_dual_generic_w32 IS
+
+BEGIN
+  u_ram : RAMB16_S36_S36
+  GENERIC MAP(
+    INIT_00  => to_bitvector(INIT_00)  ,
+    INIT_01  => to_bitvector(INIT_01)  ,
+    INIT_02  => to_bitvector(INIT_02)  ,
+    INIT_03  => to_bitvector(INIT_03)  ,
+    INIT_04  => to_bitvector(INIT_04)  ,
+    INIT_05  => to_bitvector(INIT_05)  ,
+    INIT_06  => to_bitvector(INIT_06)  ,
+    INIT_07  => to_bitvector(INIT_07)  ,
+    INIT_08  => to_bitvector(INIT_08)  ,
+    INIT_09  => to_bitvector(INIT_09)  ,
+    INIT_0A  => to_bitvector(INIT_0A)  ,
+    INIT_0B  => to_bitvector(INIT_0B)  ,
+    INIT_0C  => to_bitvector(INIT_0C)  ,
+    INIT_0D  => to_bitvector(INIT_0D)  ,
+    INIT_0E  => to_bitvector(INIT_0E)  ,
+    INIT_0F  => to_bitvector(INIT_0F)  ,
+    
+    INIT_10  => to_bitvector(INIT_10)  ,
+    INIT_11  => to_bitvector(INIT_11)  ,
+    INIT_12  => to_bitvector(INIT_12)  ,
+    INIT_13  => to_bitvector(INIT_13)  ,
+    INIT_14  => to_bitvector(INIT_14)  ,
+    INIT_15  => to_bitvector(INIT_15)  ,
+    INIT_16  => to_bitvector(INIT_16)  ,
+    INIT_17  => to_bitvector(INIT_17)  ,
+    INIT_18  => to_bitvector(INIT_18)  ,
+    INIT_19  => to_bitvector(INIT_19)  ,
+    INIT_1A  => to_bitvector(INIT_1A)  ,
+    INIT_1B  => to_bitvector(INIT_1B)  ,
+    INIT_1C  => to_bitvector(INIT_1C)  ,
+    INIT_1D  => to_bitvector(INIT_1D)  ,
+    INIT_1E  => to_bitvector(INIT_1E)  ,
+    INIT_1F  => to_bitvector(INIT_1F)  ,
+    
+    INIT_20  => to_bitvector(INIT_20)  ,
+    INIT_21  => to_bitvector(INIT_21)  ,
+    INIT_22  => to_bitvector(INIT_22)  ,
+    INIT_23  => to_bitvector(INIT_23)  ,
+    INIT_24  => to_bitvector(INIT_24)  ,
+    INIT_25  => to_bitvector(INIT_25)  ,
+    INIT_26  => to_bitvector(INIT_26)  ,
+    INIT_27  => to_bitvector(INIT_27)  ,
+    INIT_28  => to_bitvector(INIT_28)  ,
+    INIT_29  => to_bitvector(INIT_29)  ,
+    INIT_2A  => to_bitvector(INIT_2A)  ,
+    INIT_2B  => to_bitvector(INIT_2B)  ,
+    INIT_2C  => to_bitvector(INIT_2C)  ,
+    INIT_2D  => to_bitvector(INIT_2D)  ,
+    INIT_2E  => to_bitvector(INIT_2E)  ,
+    INIT_2F  => to_bitvector(INIT_2F)  ,
+    
+    INIT_30  => to_bitvector(INIT_30)  ,
+    INIT_31  => to_bitvector(INIT_31)  ,
+    INIT_32  => to_bitvector(INIT_32)  ,
+    INIT_33  => to_bitvector(INIT_33)  ,
+    INIT_34  => to_bitvector(INIT_34)  ,
+    INIT_35  => to_bitvector(INIT_35)  ,
+    INIT_36  => to_bitvector(INIT_36)  ,
+    INIT_37  => to_bitvector(INIT_37)  ,
+    INIT_38  => to_bitvector(INIT_38)  ,
+    INIT_39  => to_bitvector(INIT_39)  ,
+    INIT_3A  => to_bitvector(INIT_3A)  ,
+    INIT_3B  => to_bitvector(INIT_3B)  ,
+    INIT_3C  => to_bitvector(INIT_3C)  ,
+    INIT_3D  => to_bitvector(INIT_3D)  ,
+    INIT_3E  => to_bitvector(INIT_3E)  ,
+    INIT_3F  => to_bitvector(INIT_3F)  
+    
+
+    
+  )
+  PORT MAP(
+    CLKA  => CLKA  ,
+    SSRA  => '0',
+    ADDRA => ADDRA ,
+    ENA   => ENA   ,
+    WEA   => WEA   ,
+    DIA   => DIA   ,
+    DIPA  => X"0",
+    DOA   => OPEN,
+    DOPA  => OPEN,
+    
+    CLKB  => CLKB  ,
+    SSRB  => '0',
+    ADDRB => ADDRB ,
+    ENB   => ENB   ,
+    WEB   => '0',
+    DIB   => x"00000000",
+    DIPB  => x"0",
+    DOB   => DOB   ,
+    DOPB  => OPEN
+    
+    
+    
+  );  
+  
+END ARCHITECTURE;

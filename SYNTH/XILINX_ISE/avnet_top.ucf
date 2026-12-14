@@ -1,0 +1,676 @@
+##############################################################################-
+##
+## Filename: $RCSfile: avnet_top.ucf,v $
+## Project: National Semiconductor Corp. SDI Development Platform
+##
+## Copyright (c) 2007 Image Processing Techniques Ltd. www.imageproc.com.
+##
+## This file is owned and controlled by Image Processing Techniques Ltd. and
+## must be used solely for design, simulation, implementation and creation of
+## design files used in conjunction with National Semiconductor Corp. devices
+## or technologies. Use in other designs is expressly prohibited and immediately
+## terminates the license to use this file.
+##
+## This file is provided without any express or implied warranties, including,
+## but not limited to, the implied warranties of merchantability and fitness
+## for a particular purpose. It is not intended for use in life support
+## appliances, devices, or systems. Use in such applications is expressly
+## prohibited.
+##
+## Image Processing Techniques Ltd. and National Semiconductor Corp. make no
+## guarantee or representation regarding the use of, or the results of the use
+## of, the software and documentation in terms of correctness, accuracy,
+## reliability, currentness, or otherwise; Reliance upon the results, software,
+## or documentation is solely at the users own risk.
+##
+## $Revision: 1.20 $ $Date: 2008/12/01 17:52:53 $
+##
+## Description:
+## Constraints file for AVNET Spartan 3A DSP Starter Kit
+##
+## ##############################################################################
+## $Id: avnet_top.ucf,v 1.20 2008/12/01 17:52:53 justin.sibley Exp $
+## $Name: $
+## $Log: avnet_top.ucf,v $
+## Revision 1.20  2008/12/01 17:52:53  justin.sibley
+## *** empty log message ***
+##
+## Revision 1.19  2008/11/28 18:33:01  justin.sibley
+## Updated documentation
+##
+## Revision 1.18  2008/11/21 15:53:37  justin.sibley
+## *** empty log message ***
+##
+## Revision 1.17  2008/11/14 17:38:51  justin.sibley
+## *** empty log message ***
+##
+## Revision 1.16  2008/11/10 18:11:02  justin.sibley
+## Fixed timing for 3G
+##
+## Revision 1.15  2008/11/07 17:46:37  justin.sibley
+## Fixed some clock/jitter issues
+##
+## Revision 1.14  2008/11/04 20:17:37  justin.sibley
+## *** empty log message ***
+##
+## Revision 1.13  2008/11/03 15:02:46  justin.sibley
+## Checkin of Verliog Code
+##
+## Revision 1.12  2008/10/24 20:09:56  justin.sibley
+## *** empty log message ***
+##
+## Revision 1.11  2008/10/21 17:42:50  justin.sibley
+## *** empty log message ***
+##
+## Revision 1.10  2008/09/12 16:16:10  justin.sibley
+## *** empty log message ***
+##
+## Revision 1.9  2008/09/02 09:09:55  justin.sibley
+## Fix EDH Check
+##
+## Revision 1.8  2008/08/18 19:32:29  justin.sibley
+## Fixed EDH Insertion
+## Fixed some 3G Bugs
+##
+## Revision 1.7  2008/08/15 19:42:04  justin.sibley
+## Fix Xilinx Project
+##
+## Revision 1.6  2008/08/15 17:07:20  justin.sibley
+## Updated UCF
+##
+## Revision 1.5  2008/08/14 08:25:09  justin.sibley
+## - Updated software to provide buttons and switches interface
+## - Fixed 3G Standard detection
+##
+## Revision 1.4  2008/08/11 13:42:37  justin.sibley
+## - Fixed timing for all formats
+## - Genlock operation correct
+## - Xilinx now meets timing
+## - Pulse bar broken
+##
+## Revision 1.3  2008/08/07 19:27:19  justin.sibley
+## Fixed lots of stuff:
+##  - Genlock now functions correctly
+##  - Create RAM modules for audio and missing testpattern, these should now work
+##  - Cleaned up lots of video timing issues
+##  - Fixed some timing problems with Xilinx Code
+##  - Tidied up datapath / cleaned up video timing and delays
+##  - Added TRS and Pattern timing flags
+##
+## Revision 1.2  2008/07/30 19:56:44  justin.sibley
+## - Fix File Headers
+## - Add software modes
+## - Add Release notes
+##
+################################################################################-
+
+##############################################
+# PIN LOCATION CONSTRAINTS                   #
+##############################################
+
+NET   "switch_pb<3>"            LOC  =  "J10";
+NET   "switch_pb<2>"            LOC  =  "J13";
+NET   "switch_pb<1>"            LOC  =  "J15";
+NET   "switch_pb<0>"            LOC  =  "J17";
+ 
+NET   "sma"                     LOC  =  "K14";
+NET   "exp1_se_clk_in"          LOC  =  "J14";
+NET   "exp1_diff_clk_in_p"      LOC  =  "B14";
+NET   "exp1_diff_clk_in_n"      LOC  =  "A14";
+NET   "clk_125mhz"              LOC  =  "F13";
+NET   "exp1_diff_clk_out_p"     LOC  =  "A4";
+NET   "exp1_diff_clk_out_p"     IOSTANDARD = "LVDS_25";
+NET   "exp1_diff_clk_out_n"     LOC  =  "B4";
+NET   "exp1_diff_clk_out_n"     IOSTANDARD = "LVDS_25";
+NET   "exp1_se_clk_out"         LOC  =  "G10";
+NET   "fpga_pudc"               LOC  =  "G8";
+NET   "dip<7>"                  LOC  =  "A7";
+NET   "dip<6>"                  LOC  =  "G16";
+#NET   "dip<5>"                  LOC  =  "E9";      # N/C on XC3S1400A
+NET   "dip<4>"                  LOC  =  "D15";
+NET   "dip<3>"                  LOC  =  "D19";
+#NET   "dip<2>"                  LOC  =  "B24";     # N/C on XC3S1400A
+NET   "dip<1>"                  LOC  =  "A5";
+NET   "dip<0>"                  LOC  =  "A23";
+
+NET   "exp1_se_io<1>"           LOC  =  "G20";
+NET   "exp1_se_io<17>"          LOC  =  "F20";
+NET   "exp1_se_io<3>"           LOC  =  "G19";
+NET   "exp1_se_io<21>"          LOC  =  "F19";
+NET   "exp1_se_io<13>"          LOC  =  "D22";
+NET   "exp1_se_io<0>"           LOC  =  "C22";
+NET   "exp1_se_io<7>"           LOC  =  "D23";
+NET   "exp1_se_io<11>"          LOC  =  "C23";
+NET   "exp1_se_io<9>"           LOC  =  "B23";
+NET   "exp1_se_io<2>"           LOC  =  "A22";
+NET   "exp1_se_io<19>"          LOC  =  "H17";
+NET   "exp1_se_io<23>"          LOC  =  "G17";
+NET   "exp1_se_io<4>"           LOC  =  "C21";
+NET   "exp1_se_io<6>"           LOC  =  "B21";
+NET   "exp1_se_io<5>"           LOC  =  "E21";
+NET   "exp1_se_io<15>"          LOC  =  "D21";
+NET   "exp1_se_io<14>"          LOC  =  "D20";
+NET   "exp1_se_io<8>"           LOC  =  "C20";
+NET   "exp1_se_io<33>"          LOC  =  "J16";
+NET   "exp1_se_io<25>"          LOC  =  "K16";
+NET   "exp1_se_io<27>"          LOC  =  "F17";
+NET   "exp1_se_io<29>"          LOC  =  "E17";
+NET   "exp1_se_io<10>"          LOC  =  "B20";
+NET   "exp1_se_io<12>"          LOC  =  "A20";
+NET   "exp1_se_io<16>"          LOC  =  "B19";
+NET   "exp1_se_io<18>"          LOC  =  "A19";
+NET   "exp1_se_io<28>"          LOC  =  "D18";
+NET   "exp1_se_io<20>"          LOC  =  "C18";
+NET   "exp1_se_io<22>"          LOC  =  "B18";
+NET   "exp1_se_io<24>"          LOC  =  "A18";
+NET   "exp1_se_io<26>"          LOC  =  "C17";
+NET   "exp1_se_io<31>"          LOC  =  "B17";
+NET   "exp1_se_io<30>"          LOC  =  "D17";
+NET   "exp1_se_io<32>"          LOC  =  "C16";
+
+NET   "exp1_diff_p<15>"         LOC  =  "G15";
+NET   "exp1_diff_p<15>"         IOSTANDARD = "LVDS_25";
+NET   "exp1_diff_p<15>"         DIFF_TERM  = "TRUE";
+NET   "exp1_diff_n<15>"         LOC  =  "H15";
+NET   "exp1_diff_n<15>"         IOSTANDARD = "LVDS_25";
+NET   "exp1_diff_n<15>"         DIFF_TERM  = "TRUE";
+NET   "exp1_diff_p<19>"         LOC  =  "F15";
+NET   "exp1_diff_p<19>"         IOSTANDARD = "LVDS_25";
+NET   "exp1_diff_p<19>"         DIFF_TERM  = "TRUE";
+NET   "exp1_diff_n<19>"         LOC  =  "E15";
+NET   "exp1_diff_n<19>"         IOSTANDARD = "LVDS_25";
+NET   "exp1_diff_n<19>"         DIFF_TERM  = "TRUE";
+NET   "exp1_diff_p<20>"         LOC  =  "D16";
+NET   "exp1_diff_n<20>"         LOC  =  "C15";
+NET   "exp1_diff_p<21>"         LOC  =  "B15";
+NET   "exp1_diff_n<21>"         LOC  =  "A15";
+NET   "exp1_diff_p<17>"         LOC  =  "E14";
+NET   "exp1_diff_p<17>"         IOSTANDARD = "LVDS_25";
+NET   "exp1_diff_p<17>"         DIFF_TERM  = "TRUE";
+NET   "exp1_diff_n<17>"         LOC  =  "F14";
+NET   "exp1_diff_n<17>"         IOSTANDARD = "LVDS_25";
+NET   "exp1_diff_n<17>"         DIFF_TERM  = "TRUE";
+NET   "exp1_diff_p<16>"         LOC  =  "A12";
+NET   "exp1_diff_n<16>"         LOC  =  "B12";
+NET   "exp1_diff_p<18>"         LOC  =  "D13";
+NET   "exp1_diff_n<18>"         LOC  =  "C12";
+NET   "exp1_diff_p<10>"         LOC  =  "B13";
+NET   "exp1_diff_n<10>"         LOC  =  "C13";
+NET   "exp1_diff_p<11>"         LOC  =  "E12";
+NET   "exp1_diff_p<11>"         IOSTANDARD = "LVDS_25";
+NET   "exp1_diff_p<11>"         DIFF_TERM  = "TRUE";
+NET   "exp1_diff_n<11>"         LOC  =  "F12";
+NET   "exp1_diff_n<11>"         IOSTANDARD = "LVDS_25";
+NET   "exp1_diff_n<11>"         DIFF_TERM  = "TRUE";
+NET   "exp1_diff_p<14>"         LOC  =  "C11";
+NET   "exp1_diff_n<14>"         LOC  =  "D11";
+NET   "exp1_diff_p<7>"          LOC  =  "A10";
+NET   "exp1_diff_n<7>"          LOC  =  "B10";
+NET   "exp1_diff_p<12>"         LOC  =  "C10";
+NET   "exp1_diff_n<12>"         LOC  =  "D10";
+NET   "exp1_diff_p<13>"         LOC  =  "G12";
+NET   "exp1_diff_p<13>"         IOSTANDARD = "LVDS_25";
+NET   "exp1_diff_p<13>"         DIFF_TERM  = "TRUE";
+NET   "exp1_diff_n<13>"         LOC  =  "H12";
+NET   "exp1_diff_n<13>"         IOSTANDARD = "LVDS_25";
+NET   "exp1_diff_n<13>"         DIFF_TERM  = "TRUE";
+NET   "exp1_diff_p<8>"          LOC  =  "A9" ;
+NET   "exp1_diff_p<8>"         iOSTANDARD = "LVDS_25";
+NET   "exp1_diff_n<8>"          LOC  =  "B9" ;
+NET   "exp1_diff_n<8>"         iOSTANDARD = "LVDS_25";
+NET   "exp1_diff_p<5>"          LOC  =  "E10";
+NET   "exp1_diff_n<5>"          LOC  =  "D9" ;
+NET   "exp1_diff_p<6>"          LOC  =  "A8" ;
+NET   "exp1_diff_p<6>"         iOSTANDARD = "LVDS_25";
+NET   "exp1_diff_n<6>"          LOC  =  "B8" ;
+NET   "exp1_diff_n<6>"         iOSTANDARD = "LVDS_25";
+NET   "exp1_diff_p<9>"          LOC  =  "J12";
+NET   "exp1_diff_n<9>"          LOC  =  "K12";
+NET   "exp1_diff_p<3>"          LOC  =  "C8" ;
+NET   "exp1_diff_p<3>"         IOSTANDARD = "LVDS_25";
+NET   "exp1_diff_n<3>"          LOC  =  "D8" ;
+NET   "exp1_diff_p<2>"          LOC  =  "B6" ;
+NET   "exp1_diff_p<2>"         iOSTANDARD = "LVDS_25";
+NET   "exp1_diff_n<2>"          LOC  =  "C6" ;
+NET   "exp1_diff_n<2>"         iOSTANDARD = "LVDS_25";
+NET   "exp1_diff_p<4>"          LOC  =  "B7" ;
+NET   "exp1_diff_n<4>"          LOC  =  "C7" ;
+NET   "exp1_diff_p<1>"          LOC  =  "J11";
+NET   "exp1_diff_n<1>"          LOC  =  "K11";
+NET   "exp1_diff_p<0>"          LOC  =  "C5" ;
+NET   "exp1_diff_p<0>"         iOSTANDARD = "LVDS_25";
+NET   "exp1_diff_n<0>"          LOC  =  "D6" ;
+NET   "exp1_diff_n<0>"         iOSTANDARD = "LVDS_25";
+
+NET    "sam_irq"                LOC  =  "L23";
+NET    "flash_we"               LOC  =  "Y20";
+NET    "flash_oe"               LOC  =  "AE26";
+NET    "flash_ce"               LOC  =  "AD25";
+NET    "sispel<3>"              LOC  =  "AC25";
+NET    "sispel<2>"              LOC  =  "AD26";
+NET    "sispel<1>"              LOC  =  "W21";
+NET    "sispel<0>"              LOC  =  "W20";
+
+NET    "sam_oe_n"               LOC  =  "V22";
+NET    "sam_we_n"               LOC  =  "V24";
+NET    "sam_ce_n"               LOC  =  "V25";
+NET    "sam_reset_n"            LOC  =  "V23";
+NET    "sam_brdy"               LOC  =  "P21";
+NET    "suspend"                LOC  =  "P20";
+NET    "clk_25_175m"            LOC  =  "P26";
+
+NET    "led<7>"                 LOC  =  "D25";
+NET    "led<6>"                 LOC  =  "D24";
+NET    "led<5>"                 LOC  =  "G21";
+NET    "led<4>"                 LOC  =  "H20";
+NET    "led<3>"                 LOC  =  "K22";
+NET    "led<2>"                 LOC  =  "N19";
+NET    "led<1>"                 LOC  =  "P25";
+NET    "led<0>"                 LOC  =  "P18";
+
+NET    "flash_reset"            LOC  =  "N24";
+NET    "fpga_rs232_tx"          LOC  =  "P22";
+NET    "fpga_rs232_rx"          LOC  =  "N21";
+NET    "dac_vsync"              LOC  =  "K25";
+NET    "dac_hsync"              LOC  =  "K26";
+
+NET    "dac_g<0>"               LOC  =  "M19";
+NET    "dac_g<1>"               LOC  =  "M18";
+NET    "dac_g<2>"               LOC  =  "J23";
+NET    "dac_g<3>"               LOC  =  "J22";
+
+NET    "dac_b<0>"               LOC  =  "L22";
+NET    "dac_b<1>"               LOC  =  "K21";
+NET    "dac_b<2>"               LOC  =  "G23";
+NET    "dac_b<3>"               LOC  =  "G24";
+
+NET    "dac_r<0>"               LOC  =  "L20";
+NET    "dac_r<1>"               LOC  =  "K20";
+NET    "dac_r<2>"               LOC  =  "F25";
+NET    "dac_r<3>"               LOC  =  "F24";
+
+NET    "digi1<0>"               LOC  =  "L18";
+NET    "digi1<1>"               LOC  =  "L17";
+NET    "digi1<2>"               LOC  =  "E24";
+NET    "digi1<3>"               LOC  =  "F23";
+
+NET    "digi2<0>"               LOC  =  "K19";
+NET    "digi2<1>"               LOC  =  "K18";
+NET    "digi2<2>"               LOC  =  "F22";
+NET    "digi2<3>"               LOC  =  "G22";
+
+NET    "dbg_rx_p"               LOC  =  "J19";
+NET    "dbg_rx_n"               LOC  =  "J20";
+NET    "dbg_tx_p"               LOC  =  "E26";
+NET    "dbg_tx_n"               LOC  =  "D26";
+
+NET    "sam_a<0>"               LOC  =  "AC26";
+NET    "sam_a<1>"               LOC  =  "AB26";
+NET    "sam_a<2>"               LOC  =  "AB23";
+NET    "sam_a<3>"               LOC  =  "AB24";
+NET    "sam_a<4>"               LOC  =  "V18";
+NET    "sam_a<5>"               LOC  =  "V19";
+NET    "sam_a<6>"               LOC  =  "AA22";
+
+NET    "sam_d<0>"               LOC  =  "AA23";
+NET    "sam_d<1>"               LOC  =  "V21";
+NET    "sam_d<2>"               LOC  =  "U20";
+NET    "sam_d<3>"               LOC  =  "AA24";
+NET    "sam_d<4>"               LOC  =  "AA25";
+NET    "sam_d<5>"               LOC  =  "U19";
+NET    "sam_d<6>"               LOC  =  "U18";
+NET    "sam_d<7>"               LOC  =  "Y22";
+NET    "sam_d<8>"               LOC  =  "Y23";
+NET    "sam_d<9>"               LOC  =  "U21";
+NET    "sam_d<10>"               LOC  =  "T20";
+NET    "sam_d<11>"               LOC  =  "Y24";
+NET    "sam_d<12>"               LOC  =  "Y25";
+NET    "sam_d<13>"               LOC  =  "T18";
+NET    "sam_d<14>"               LOC  =  "T17";
+NET    "sam_d<15>"               LOC  =  "W23";
+
+NET    "flash_a<0>"               LOC  =  "AC23";
+NET    "flash_a<1>"               LOC  =  "AC24";
+NET    "flash_a<2>"               LOC  =  "R21";
+NET    "flash_a<3>"               LOC  =  "R22";
+NET    "flash_a<4>"               LOC  =  "T23";
+NET    "flash_a<5>"               LOC  =  "T24";
+NET    "flash_a<6>"               LOC  =  "R18";
+NET    "flash_a<7>"               LOC  =  "R17";
+NET    "flash_a<8>"               LOC  =  "R25";
+NET    "flash_a<9>"               LOC  =  "R26";
+NET    "flash_a<10>"               LOC  =  "M26";
+NET    "flash_a<11>"               LOC  =  "M25";
+NET    "flash_a<12>"               LOC  =  "L24";
+NET    "flash_a<13>"               LOC  =  "M23";
+NET    "flash_a<14>"               LOC  =  "N18";
+NET    "flash_a<15>"               LOC  =  "N17";
+NET    "flash_a<16>"               LOC  =  "N20";
+NET    "flash_a<17>"               LOC  =  "M20";
+NET    "flash_a<18>"               LOC  =  "J26";
+NET    "flash_a<19>"               LOC  =  "J25";
+NET    "flash_a<20>"               LOC  =  "J21";
+NET    "flash_a<21>"               LOC  =  "H21";
+NET    "flash_a<22>"               LOC  =  "C26";
+NET    "flash_a<23>"               LOC  =  "C25";
+
+# NOTE THESE I/O GO THROUGH THE LEVEL TRANSLATOR
+NET    "exp2_se_io<29>"               LOC  =  "U22";
+NET    "exp2_se_io<28>"               LOC  =  "R19";
+NET    "exp2_se_io<17>"               LOC  =  "R20";
+NET    "exp2_se_io<19>"               LOC  =  "U23";
+NET    "exp2_se_io<24>"               LOC  =  "U24";
+NET    "exp2_se_io<20>"               LOC  =  "M21";
+NET    "exp2_se_io<33>"               LOC  =  "M22";
+NET    "exp2_se_io<32>"               LOC  =  "K23";
+
+NET    "exp2_se_io<26>"              LOC  =  "AC15";
+NET    "exp2_se_io<30>"              LOC  =  "V14";
+NET    "exp2_se_io<16>"              LOC  =  "W15";
+NET    "exp2_se_io<14>"              LOC  =  "V15";
+NET    "exp2_se_io<31>"              LOC  =  "U15";
+NET    "exp2_se_io<23>"              LOC  =  "AF19";
+NET    "exp2_se_io<25>"              LOC  =  "AE19";
+NET    "exp2_se_io<22>"              LOC  =  "AC16";
+NET    "exp2_se_io<18>"              LOC  =  "AB16";
+NET    "exp2_se_io<27>"              LOC  =  "AC20";
+NET    "exp2_se_io<10>"              LOC  =  "AB20";
+NET    "exp2_se_io<21>"              LOC  =  "AD19";
+NET    "exp2_se_io<6>"              LOC  =  "AC19";
+NET    "exp2_se_io<0>"              LOC  =  "V16";
+NET    "exp2_se_io<8>"              LOC  =  "AA17";
+NET    "exp2_se_io<2>"              LOC  =  "Y17";
+NET    "exp2_se_io<11>"              LOC  =  "AE21";
+NET    "exp2_se_io<13>"              LOC  =  "AD21";
+NET    "exp2_se_io<9>"              LOC  =  "AD22";
+NET    "exp2_se_io<15>"              LOC  =  "AC21";
+NET    "exp2_se_io<12>"              LOC  =  "AB18";
+NET    "exp2_se_io<4>"              LOC  =  "AA18";
+NET    "exp2_se_io<7>"              LOC  =  "AF23";
+NET    "exp2_se_io<5>"              LOC  =  "AE23";
+NET    "exp2_se_io<3>"              LOC  =  "AF25";
+NET    "exp2_se_io<1>"              LOC  =  "AE25";
+
+NET    "PO_RESET_N"           LOC  =  "Y16";
+NET    "fpga_m<2>"            LOC  =  "Y7";
+NET    "fpga_m<1>"            LOC  =  "AC4";
+NET    "fpga_m<0>"            LOC  =  "AD4";
+
+NET    "spi_sel"              LOC  =  "AA7";
+
+NET    "exp2_diff_p<4>"               LOC  =  "W9";
+NET    "exp2_diff_n<4>"               LOC  =  "Y9";
+NET    "exp2_diff_p<1>"               LOC  =  "AE3";
+NET    "exp2_diff_n<1>"               LOC  =  "AF3";
+NET    "exp2_diff_p<3>"               LOC  =  "AE4";
+NET    "exp2_diff_n<3>"               LOC  =  "AF4";
+NET    "exp2_diff_p<7>"               LOC  =  "AC6";
+NET    "exp2_diff_n<7>"               LOC  =  "AD6";
+NET    "exp2_diff_p<20>"                LOC  =  "V10";
+NET    "exp2_diff_n<20>"                LOC  =  "W1";
+NET    "exp2_diff_p<0>"               LOC  =  "AF5";
+NET    "exp2_diff_n<0>"               LOC  =  "AE6";
+NET    "exp2_diff_p<9>"               LOC  =  "AD7";
+NET    "exp2_diff_n<9>"               LOC  =  "AE7";
+NET    "exp2_diff_p<6>"               LOC  =  "Y10";
+NET    "exp2_diff_n<6>"               LOC  =  "AA10";
+NET    "exp2_diff_p<2>"               LOC  =  "V11";
+NET    "exp2_diff_n<2>"               LOC  =  "U11";
+NET    "exp2_diff_p<5>"               LOC  =  "AC8";
+NET    "exp2_diff_n<5>"               LOC  =  "AB7";
+NET    "exp2_diff_p<8>"               LOC  =  "AB9";
+NET    "exp2_diff_n<8>"               LOC  =  "AC9";
+NET    "exp2_diff_p<14>"                LOC  =  "V12";
+NET    "exp2_diff_n<14>"                LOC  =  "W12";
+NET    "exp2_diff_p<16>"                LOC  =  "Y12";
+NET    "exp2_diff_n<16>"                LOC  =  "AA12";
+NET    "exp2_diff_p<10>"        LOC  =  "AF14";
+NET    "exp2_diff_n<10>"        LOC  =  "AE14";
+NET    "exp2_diff_p<11>"                LOC  =  "AE8";
+NET    "exp2_diff_n<11>"                LOC  =  "AF8";
+NET    "exp2_diff_p<13>"                LOC  =  "AE9";
+NET    "exp2_diff_n<13>"                LOC  =  "AF9";
+NET    "exp2_diff_p<18>"                LOC  =  "V13";
+NET    "exp2_diff_n<18>"                LOC  =  "W13";
+NET    "exp2_diff_p<19>"                LOC  =  "AB12";
+NET    "exp2_diff_n<19>"                LOC  =  "AC12";
+NET    "exp2_diff_p<12>"                LOC  =  "AD11";
+NET    "exp2_diff_n<12>"                LOC  =  "AC11";
+NET    "exp2_diff_p<21>"                LOC  =  "AD14";
+NET    "exp2_diff_n<21>"                LOC  =  "AC14";
+NET    "exp2_diff_p<17>"                LOC  =  "AE17";
+NET    "exp2_diff_n<17>"                LOC  =  "AD17";
+NET    "exp2_diff_p<15>"                LOC  =  "AF20";
+NET    "exp2_diff_n<15>"                LOC  =  "AE20";
+
+NET    "exp2_se_clk_in"       LOC  =  "AF13";
+NET    "exp2_diff_clk_in_p"   LOC  =  "AA13";
+NET    "exp2_diff_clk_in_n"   LOC  =  "Y13";
+
+NET    "exp2_se_clk_out"      LOC  =  "Y14";
+NET    "exp2_diff_clk_out_p"  LOC  =  "W17";
+NET    "exp2_diff_clk_out_n"  LOC  =  "V17";
+NET    "spi_mosi"             LOC  =  "AB15";
+NET    "led_green"            LOC  =  "AD15";
+NET    "fpga_init"            LOC  =  "AA15";
+
+NET    "flash_d<7>"           LOC  =  "AE10";
+NET    "flash_d<6>"           LOC  =  "AF10";
+NET    "flash_d<5>"           LOC  =  "AF12";
+NET    "flash_d<4>"           LOC  =  "AE12";
+NET    "flash_d<3>"           LOC  =  "Y15";
+NET    "flash_d<2>"           LOC  =  "AF18";
+NET    "flash_d<1>"           LOC  =  "AE18";
+NET    "flash_d<0>"           LOC  =  "AF24";
+
+NET    "spi_clk"              LOC  =  "AE24";
+NET    "clk_socket"           LOC  =  "AE13";
+NET    "eth_crs"              LOC  =  "G1";
+NET    "eth_col"              LOC  =  "Y3";
+NET    "eth_rx_dv"            LOC  =  "D1";
+NET    "eth_rx_er"            LOC  =  "J3";
+NET    "eth_int"              LOC  =  "J1";
+
+NET    "eth_tx<7>"            LOC  =  "J8";
+NET    "eth_tx<6>"            LOC  =  "J9";
+NET    "eth_tx<5>"            LOC  =  "B2";
+NET    "eth_tx<4>"            LOC  =  "B1";
+NET    "eth_tx<3>"            LOC  =  "G6";
+NET    "eth_tx<2>"            LOC  =  "H7";
+NET    "eth_tx<1>"            LOC  =  "K9";
+NET    "eth_tx<0>"            LOC  =  "K8";
+NET    "eth_rx<7>"            LOC  =  "C2";
+NET    "eth_rx<6>"            LOC  =  "G2";
+NET    "eth_rx<5>"            LOC  =  "G5";
+NET    "eth_rx<4>"            LOC  =  "D2";
+NET    "eth_rx<3>"            LOC  =  "AB3";
+NET    "eth_rx<2>"            LOC  =  "AA4";
+NET    "eth_rx<1>"            LOC  =  "AB4";
+NET    "eth_rx<0>"            LOC  =  "Y4";
+
+NET    "eth_tx_en"            LOC  =  "D3";
+NET    "eth_tx_er"            LOC  =  "E4";
+NET    "eth_gtx_clk"          LOC  =  "E3";
+NET    "eth_mdc"              LOC  =  "F4";
+NET    "eth_mdio"             LOC  =  "F5";
+NET    "eth_rst"              LOC  =  "G4";
+NET    "eth_mclk"             LOC  =  "N6";
+NET    "mb_fb_clk"            LOC  =  "N7";
+NET    "clk_fb_mb"            LOC  =  "M2";
+NET    "eth_rx_clk"           LOC  =  "P1";
+NET    "eth_tx_clk"           LOC  =  "P2";
+NET    "ddr2_odt"             LOC  =  "G3";
+NET    "ddr2_casn"            LOC  =  "L10";
+NET    "ddr2_wen"             LOC  =  "L9";
+NET    "ddr2_csn"             LOC  =  "H2";
+NET    "ddr2_rasn"            LOC  =  "H1";
+NET    "ddr2_bs0"             LOC  =  "K6";
+NET    "ddr2_bs1"             LOC  =  "J4";
+NET    "ddr2_cke"             LOC  =  "L7";
+
+NET    "ddr2_a<0>"            LOC  =  "J5";
+NET    "ddr2_a<2>"            LOC  =  "M10";
+NET    "ddr2_a<1>"            LOC  =  "M9";
+NET    "ddr2_a<4>"            LOC  =  "K5";
+NET    "ddr2_a<3>"            LOC  =  "K4";
+NET    "ddr2_a<6>"            LOC  =  "K3";
+NET    "ddr2_a<5>"            LOC  =  "K2";
+NET    "ddr2_a<8>"            LOC  =  "L4";
+NET    "ddr2_a<10>"           LOC  =  "M8";
+NET    "ddr2_a<9>"            LOC  =  "M7";
+NET    "ddr2_a<12>"           LOC  =  "M4";
+NET    "ddr2_a<11>"           LOC  =  "M3";
+
+NET    "ddr2_d<30>"           LOC  =  "P4";
+NET    "ddr2_d<31>"           LOC  =  "P3";
+NET    "ddr2_d<28>"           LOC  =  "N9";
+NET    "ddr2_d<29>"           LOC  =  "P10";
+NET    "ddr2_d<26>"           LOC  =  "T3";
+NET    "ddr2_d<27>"           LOC  =  "T4";
+NET    "ddr2_d<24>"           LOC  =  "P7";
+NET    "ddr2_d<25>"           LOC  =  "P6";
+NET    "ddr2_d<22>"           LOC  =  "R5";
+NET    "ddr2_d<23>"           LOC  =  "R6";
+NET    "ddr2_d<20>"           LOC  =  "P8";
+NET    "ddr2_d<21>"           LOC  =  "P9";
+NET    "ddr2_d<18>"           LOC  =  "U1";
+NET    "ddr2_d<19>"           LOC  =  "U2";
+NET    "ddr2_d<16>"           LOC  =  "R8";
+NET    "ddr2_d<17>"           LOC  =  "R7";
+NET    "ddr2_d<14>"           LOC  =  "U5";
+NET    "ddr2_d<15>"           LOC  =  "V5";
+NET    "ddr2_d<12>"           LOC  =  "T7";
+NET    "ddr2_d<13>"           LOC  =  "U6";
+NET    "ddr2_d<10>"           LOC  =  "Y1";
+NET    "ddr2_d<11>"           LOC  =  "Y2";
+NET    "ddr2_d<8>"            LOC  =  "AA2";
+NET    "ddr2_d<9>"            LOC  =  "AA3";
+NET    "ddr2_d<6>"            LOC  =  "U7";
+NET    "ddr2_d<7>"            LOC  =  "U8";
+NET    "ddr2_d<4>"            LOC  =  "Y5";
+NET    "ddr2_d<5>"            LOC  =  "Y6";
+NET    "ddr2_d<2>"            LOC  =  "AB1";
+NET    "ddr2_d<3>"            LOC  =  "AC1";
+NET    "ddr2_d<0>"            LOC  =  "U9";
+NET    "ddr2_d<1>"            LOC  =  "V8";
+
+NET    "ddr2_ldm_1"           LOC  =  "R2";
+NET    "ddr2_udqs_1"          LOC  =  "R3";
+NET    "ddr2_udqsn_1"         LOC  =  "R4";
+NET    "ddr2_udqs_0"          LOC  =  "T5";
+NET    "ddr2_udqsn_0"         LOC  =  "U4";
+NET    "ddr2_ldqs_1"          LOC  =  "W3";
+NET    "ddr2_ldqsn_1"         LOC  =  "W4";
+NET    "ddr2_ldqs_0"          LOC  =  "V7";
+NET    "ddr2_ldqsn_0"         LOC  =  "V6";
+NET    "ddr2_udm_0"           LOC  =  "V1";
+NET    "ddr2_ldm_0"           LOC  =  "V2";
+NET    "rst_dqs_div"          LOC  =  "T9";
+NET    "fpga_ddr_clk1_p"      LOC  =  "N5";
+NET    "fpga_ddr_clk1_n"      LOC  =  "N4";
+NET    "fpga_ddr_clk0_p"      LOC  =  "N1";
+NET    "fpga_ddr_clk0_n"      LOC  =  "N2";
+ 
+##############################################
+# TIMING CONSTRAINTS                         #
+##############################################
+
+NET "u_ipt_top/rx_clk1x000" TNM_NET = "rx_clk1x000";
+TIMESPEC "TS_rx_clk1x000" = PERIOD "rx_clk1x000" 148.5 MHZ HIGH 50%;
+
+NET "u_ipt_top/rx_clk2x000" TNM_NET = "rx_clk2x000";
+TIMESPEC "TS_rx_clk2x000" = PERIOD "rx_clk2x000" 297 MHZ HIGH 50%;
+
+NET "u_ipt_top/tx_clk1x000" TNM_NET = "tx_clk1x000";
+TIMESPEC "TS_tx_clk1x000" = PERIOD "tx_clk1x000" 148.5 MHZ HIGH 50%;
+
+NET "u_ipt_top/tx_clk2x000" TNM_NET = "tx_clk2x000";
+TIMESPEC "TS_tx_clk2x000" = PERIOD "tx_clk2x000" 297 MHZ HIGH 50%;
+
+NET "CLK_25_175M" CLOCK_DEDICATED_ROUTE = FALSE;
+NET "CLK_25_175M" TNM_NET = "CLK_25_175M";
+TIMESPEC "TS_CLK_25_175M" = PERIOD "CLK_25_175M" 25.175 MHZ HIGH 50%;
+
+TIMEGRP "RX_2X000_RISING" = RISING "rx_clk2x000";
+TIMEGRP "RX_2X000_FALLING" = FALLING "rx_clk2x000";
+
+TIMEGRP "TX_2X000_RISING" = RISING "tx_clk2x000";
+TIMEGRP "TX_2X000_FALLING" = FALLING "tx_clk2x000";
+
+NET "U_CONTROL_TOP/U_UART_TOP/LOADA" TIG;
+NET "U_CONTROL_TOP/U_UART_TOP/UART_RXUNIT/RREGL" TIG;
+
+##############################################
+# DDR IO CONSTRAINTS                         #
+##############################################
+
+#NET "EXP1_DIFF_P<8>"  OFFSET = OUT 800 ps AFTER "EXP1_DIFF_CLK_OUT_P";
+#NET "EXP1_DIFF_P<6>"  OFFSET = OUT 800 ps AFTER "EXP1_DIFF_CLK_OUT_P";
+#NET "EXP1_DIFF_P<4>"  OFFSET = OUT 800 ps AFTER "EXP1_DIFF_CLK_OUT_P";
+#NET "EXP1_DIFF_P<2>"  OFFSET = OUT 800 ps AFTER "EXP1_DIFF_CLK_OUT_P";
+#NET "EXP1_DIFF_P<0>"  OFFSET = OUT 800 ps AFTER "EXP1_DIFF_CLK_OUT_P";
+#NET "EXP1_DIFF_N<8>"  OFFSET = OUT 800 ps AFTER "EXP1_DIFF_CLK_OUT_N";
+#NET "EXP1_DIFF_N<6>"  OFFSET = OUT 800 ps AFTER "EXP1_DIFF_CLK_OUT_N";
+#NET "EXP1_DIFF_N<4>"  OFFSET = OUT 800 ps AFTER "EXP1_DIFF_CLK_OUT_N";
+#NET "EXP1_DIFF_N<2>"  OFFSET = OUT 800 ps AFTER "EXP1_DIFF_CLK_OUT_N";
+#NET "EXP1_DIFF_N<0>"  OFFSET = OUT 800 ps AFTER "EXP1_DIFF_CLK_OUT_N";
+
+#NET "EXP1_DIFF_P<8>"  OFFSET = OUT 7296 ps AFTER "u_ipt_top/tx_clk2x000";
+#NET "EXP1_DIFF_P<6>"  OFFSET = OUT 7296 ps AFTER "u_ipt_top/tx_clk2x000";
+#NET "EXP1_DIFF_P<4>"  OFFSET = OUT 7296 ps AFTER "u_ipt_top/tx_clk2x000";
+#NET "EXP1_DIFF_P<2>"  OFFSET = OUT 7296 ps AFTER "u_ipt_top/tx_clk2x000";
+#NET "EXP1_DIFF_P<0>"  OFFSET = OUT 7296 ps AFTER "u_ipt_top/tx_clk2x000";
+#NET "EXP1_DIFF_N<8>"  OFFSET = OUT 7296 ps AFTER "u_ipt_top/tx_clk2x000";
+#NET "EXP1_DIFF_N<6>"  OFFSET = OUT 7296 ps AFTER "u_ipt_top/tx_clk2x000";
+#NET "EXP1_DIFF_N<4>"  OFFSET = OUT 7296 ps AFTER "u_ipt_top/tx_clk2x000";
+#NET "EXP1_DIFF_N<2>"  OFFSET = OUT 7296 ps AFTER "u_ipt_top/tx_clk2x000";
+#NET "EXP1_DIFF_N<0>"  OFFSET = OUT 7296 ps AFTER "u_ipt_top/tx_clk2x000";
+
+#TIMESPEC "TS_TX_CLKOUT" = FROM "EXP1_SE_CLK_IN" TO "EXP1_DIFF_CLK_OUT_N" 11.480 ns;
+NET "EXP1_SE_CLK_IN" CLOCK_DEDICATED_ROUTE = FALSE;
+
+##############################################
+# DCM AND CLOCK BUFFER PLACEMENT CONSTRAINTS #
+##############################################
+
+#INST "U_IPT_TOP/U_IPT_CLOCK_TOP/U_TX_CLK1X000_BUFGMUX" LOC = "BUFGMUX_X2Y11" ;
+#INST "U_IPT_TOP/U_IPT_CLOCK_TOP/U_TX2_DCM" LOC = "DCM_X1Y0" ;
+#INST "U_IPT_TOP/U_IPT_CLOCK_TOP/U_TX1_DCM" LOC = "DCM_X2Y3" ;
+#INST "U_IPT_TOP/U_IPT_CLOCK_TOP/U_RX_DCM" LOC = "DCM_X1Y3" ;
+#INST "U_IPT_TOP/U_IPT_CLOCK_TOP/U_TX2_CLK2X000_BUFG" LOC = "BUFGMUX_X1Y1" ;
+#INST "U_IPT_TOP/U_IPT_CLOCK_TOP/U_TX2_CLK1X000_BUFG" LOC = "BUFGMUX_X2Y0" ;
+#INST "U_IPT_TOP/U_IPT_CLOCK_TOP/U_RX1_CLK2X000_BUFG" LOC = "BUFGMUX_X1Y10" ;
+#INST "U_IPT_TOP/U_IPT_CLOCK_TOP/U_RX1_CLK1X000_BUFG" LOC = "BUFGMUX_X1Y11" ;
+#INST "CLK_25_175M_BUFGP" LOC = "BUFGMUX_X2Y1" ;
+
+##############################################
+# TIMING IGNORE FOR SLOW/SD ONLY SIGNALS     #
+##############################################
+
+# This is the main clock enable signal, but it is only active in standard-def otherwise '1'. 
+NET "U_IPT_TOP/U_IPT_CLOCK_TOP/U_IPT_TX_CLOCKS/EN_TOGGLE*" TIG;
+
+NET "U_IPT_TOP/U_IPT_RX_VID_TOP/U_IPT_STD_DETECT/FORMAT*" TIG;
+NET "U_IPT_TOP/U_IPT_RX_VID_TOP/U_IPT_STD_DETECT/ICLKFRQ*" TIG;
+NET "U_IPT_TOP/U_IPT_RX_VID_TOP/U_DESCRAMBLER/OK<8>" TIG;
+NET "U_IPT_TOP/U_IPT_TIMING_TOP/PRESENT_SEL"         TIG;
+                                              
+NET "U_IPT_TOP/U_IPT_RX_VID_TOP/U_IPT_EDH_CHK/*" TIG = TS_RX_CLK1X000_HD, TS_RX_CLK1X000;
+
+NET "U_IPT_TOP/U_IPT_TIMING_TOP/u_TimingGen/edh_ff_tim*" TIG ;
+NET "U_IPT_TOP/U_IPT_TIMING_TOP/U_TIMINGGEN/EDH*" TIG  = TS_TX_CLK1X000;
+NET "U_IPT_TOP/U_IPT_TIMING_TOP/U_TIMINGGEN/*EDH*" TIG  = TS_TX_CLK1X000;
+NET "U_IPT_TOP/U_IPT_TIMING_TOP/U_TIMINGGEN/*EDH*" TIG  = TS_TX_CLK1X000;
+NET "U_IPT_TOP/U_IPT_TIMING_TOP/U_TIMINGGEN/AP_V*" TIG = TS_TX_CLK1X000;
+
+NET "U_IPT_TOP/U_IPT_TIMING_TOP/U_TIMINGGEN/M*" TIG;
+
+NET "U_IPT_TOP/U_IPT_RX_VID_TOP/U_SMPTE352_EXTRACT/SD*" TIG = TS_RX_CLK1X000, TS_RX_CLK1X000_HD;
+
+NET "U_IPT_TOP/U_IPT_DATAPATH/U_TESTPATTERN_TOP/U_IPT_RP219/LINE_PATSEL*" TIG ;
+NET "U_IPT_TOP/U_IPT_DATAPATH/U_TESTPATTERN_TOP/U_IPT_SMPTE75/LINE_PATSEL*" TIG ;
+
+##############################################
+# AREA GROUPING CONSTRAINTS                  #
+##############################################
+

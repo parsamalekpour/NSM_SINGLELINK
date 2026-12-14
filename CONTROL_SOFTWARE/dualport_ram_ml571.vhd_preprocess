@@ -1,0 +1,164 @@
+dnl ################################################################################
+dnl ##
+dnl ## Filename: $RCSfile: dualport_ram_ml571.vhd_preprocess,v $
+dnl ## Project: National Semiconductor Corp. SDI Development Platform
+dnl ##
+dnl ## Copyright (c) 2007 Image Processing Techniques Ltd. www.imageproc.com.
+dnl ##
+dnl ## This file is owned and controlled by Image Processing Techniques Ltd. and
+dnl ## must be used solely for design, simulation, implementation and creation of
+dnl ## design files used in conjunction with National Semiconductor Corp. devices
+dnl ## or technologies. Use in other designs is expressly prohibited and immediately
+dnl ## terminates the license to use this file.
+dnl ##
+dnl ## This file is provided without any express or implied warranties, including,
+dnl ## but not limited to, the implied warranties of merchantability and fitness
+dnl ## for a particular purpose. It is not intended for use in life support
+dnl ## appliances, devices, or systems. Use in such applications is expressly
+dnl ## prohibited.
+dnl ##
+dnl ## Image Processing Techniques Ltd. and National Semiconductor Corp. make no
+dnl ## guarantee or representation regarding the use of, or the results of the use
+dnl ## of, the software and documentation in terms of correctness, accuracy,
+dnl ## reliability, currentness, or otherwise; Reliance upon the results, software,
+dnl ## or documentation is solely at the users own risk.
+dnl ##
+dnl ## $Revision: 1.1 $ $Date: 2009/09/16 10:42:00 $
+dnl ##
+dnl ## Description:
+dnl ## Preprocessor file for the dualport_ram module.  This is intended for processing 
+dnl ## with the gnu m4 preprocessor to generate the dualport_ram.vhd module.
+dnl ##
+dnl ################################################################################
+dnl ## $Id: dualport_ram_ml571.vhd_preprocess,v 1.1 2009/09/16 10:42:00 justin.sibley Exp $
+dnl ## $Name: $
+dnl ## $Log: dualport_ram_ml571.vhd_preprocess,v $
+dnl ## Revision 1.1  2009/09/16 10:42:00  justin.sibley
+dnl ## Checkin for audio software
+dnl ##
+dnl ## Revision 1.1  2008/09/09 13:50:27  justin.sibley
+dnl ## Initial Checkin For ML571 Project
+dnl ## This is the IBC Version of the code
+dnl ##
+dnl ## Revision 1.2  2008/07/29 20:18:58  justin.sibley
+dnl ## - Update file headers
+dnl ## - Add in ISE Project files
+dnl ##
+dnl ################################################################################
+define(CVS_KEY_TAG,$) dnl
+changequote(`/*',`*/') dnl
+define(MEM_INCLUDE_FILE_TOP,/*dnl
+-------------------------------------------------------------------------------
+--
+-- Filename: CVS_KEY_TAG RCSfile: CVS_KEY_TAG
+-- Project: National Semiconductor Corp. SDI Development Platform
+--
+-- Copyright (c) 2007 Image Processing Techniques Ltd. www.imageproc.com.
+--
+-- This file is owned and controlled by Image Processing Techniques Ltd. and
+-- must be used solely for design, simulation, implementation and creation of
+-- design files used in conjunction with National Semiconductor Corp. devices
+-- or technologies. Use in other designs is expressly prohibited and immediately
+-- terminates the license to use this file.
+--
+-- This file is provided without any express or implied warranties, including,
+-- but not limited to, the implied warranties of merchantability and fitness
+-- for a particular purpose. It is not intended for use in life support
+-- appliances, devices, or systems. Use in such applications is expressly
+-- prohibited.
+--
+-- Image Processing Techniques Ltd. and National Semiconductor Corp. make no
+-- guarantee or representation regarding the use of, or the results of the use
+-- of, the software and documentation in terms of correctness, accuracy,
+-- reliability, currentness, or otherwise; Reliance upon the results, software,
+-- or documentation is solely at the users own risk.
+--
+-- CVS_KEY_TAG Revision: CVS_KEY_TAG CVS_KEY_TAG Date: CVS_KEY_TAG
+--
+-- Description:
+-- The original file dualport_ram.vhd_preprocess is intended for use with the gnu m4 
+-- preprocessor to generate included files.  This .vhd file is generated 
+-- automatically, and should not be manually edited!!!
+--
+-- Dualport_ram.vhd is the memory module for the ZPU core.  The modules created
+-- are designed to be inferred as block RAMs by the Quartus/ISE tools.  
+-- ------------------------------------------------------------------------------
+-- CVS_KEY_TAG Id: CVS_KEY_TAG
+-- CVS_KEY_TAG Name: CVS_KEY_TAG
+-- CVS_KEY_TAG Log: CVS_KEY_TAG
+---------------------------------------------------------------------------------
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.std_logic_unsigned.all;
+
+
+library work;
+use work.zpu_config.all;
+use work.zpupkg.all;
+
+entity dualport_ram is
+  generic (
+    g_rtl_sim : boolean := FALSE
+  );
+	port (
+    clk : in std_logic;
+		memAWriteEnable : in std_logic;
+		memAAddr : in std_logic_vector(maxAddrBitBRAM downto minAddrBit);
+		memAWrite : in std_logic_vector(wordSize-1 downto 0);
+		memARead : out std_logic_vector(wordSize-1 downto 0);
+		memBWriteEnable : in std_logic;
+		memBAddr : in std_logic_vector(maxAddrBitBRAM downto minAddrBit);
+		memBWrite : in std_logic_vector(wordSize-1 downto 0);
+		memBRead : out std_logic_vector(wordSize-1 downto 0));
+end entity;
+
+architecture xilinx_rtl of dualport_ram is
+
+type ram_type is array(0 to ((2**(maxAddrBit+1))/4)-1) of std_logic_vector(wordSize-1 downto 0);
+
+shared variable xilinx_ram : ram_type :=
+(
+*/) dnl
+define(MEM_INCLUDE_FILE_BOTTOM,/*
+others => x"00000000"
+);
+
+
+begin
+
+process (clk)
+begin
+	if (clk'event and clk = '1') then
+    --synthesis translate_off
+    if (memAWriteEnable = '1') and (memBWriteEnable = '1') and (memAAddr=memBAddr) and (memAWrite/=memBWrite) then
+			report "write collision" severity failure;
+		end if;
+	  --synthesis translate_on
+		if (memAWriteEnable = '1') then
+      xilinx_ram(conv_integer(memAAddr)) := memAWrite;
+			memARead <= memAWrite;
+    else
+      memARead <= xilinx_ram(conv_integer(memAAddr));
+    end if;
+	end if;
+end process;
+
+process (clk)
+begin
+	if (clk'event and clk = '1') then
+		if (memBWriteEnable = '1') then
+      xilinx_ram(conv_integer(memBAddr)) := memBWrite;
+    	memBRead <= memBWrite;
+    else
+      memBRead <= xilinx_ram(conv_integer(memBAddr));
+    end if;
+	end if;
+end process;
+
+end architecture;
+
+*/) dnl
+MEM_INCLUDE_FILE_TOP 
+include(/*ml571.ram*/) 
+MEM_INCLUDE_FILE_BOTTOM 
